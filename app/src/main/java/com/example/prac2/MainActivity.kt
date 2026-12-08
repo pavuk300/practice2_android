@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,18 +26,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.prac2.navigation.AppNavigation
 import com.example.prac2.ui.theme.AppTheme
 import com.example.prac2.ui.theme.Shapes
 
@@ -80,7 +79,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                SimpleCounter()
+                AppNavigation()
             }
         }
     }
@@ -136,9 +135,20 @@ fun LazyListItem(itm: LazyItem) {
 
 
 @Composable
-fun LazyList() {
-    LazyColumn { items(itemListInf) { it ->
-            LazyListItem(it)
+fun LazyList(onNavigate : () -> Unit) {
+    Column() {
+        LazyColumn { items(itemListInf) { it ->
+                LazyListItem(it)
+            }
+        }
+        Box (modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter){
+            Button(onClick = onNavigate, Modifier.padding(0.dp, 30.dp)
+                .size(150.dp, 60.dp),
+                ) {
+                Text (text = "Простой счетчик",
+                    textAlign = TextAlign.Center)
+            }
         }
     }
 }
@@ -159,7 +169,7 @@ class RememberCounter() : ViewModel() {
 
 
 @Composable
-fun SimpleCounter(tipViewModel: RememberCounter = viewModel()) {
+fun SimpleCounter(tipViewModel: RememberCounter = viewModel(), onNavigate : () -> Unit) {
     val default: Int = tipViewModel.getNum()
 
     Column (modifier = Modifier.fillMaxSize()) {
@@ -179,6 +189,13 @@ fun SimpleCounter(tipViewModel: RememberCounter = viewModel()) {
                 Text (text = "tap", fontSize = 80.sp)
             }
         }
+        Box(modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center) {
+            Button(onClick = onNavigate, modifier = Modifier.size(150.dp, 60.dp)) {
+                Text(text = "Ленивый список", textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxSize())
+            }
+        }
     }
 
 }
@@ -188,6 +205,16 @@ fun SimpleCounter(tipViewModel: RememberCounter = viewModel()) {
 @Composable
 fun Preview() {
     AppTheme(dynamicColor = false) {
-        SimpleCounter()
+        SimpleCounter(onNavigate = {})
+    }
+}
+
+
+
+@Preview(showBackground = true)
+@Composable
+fun Preview2() {
+    AppTheme(dynamicColor = false) {
+        LazyList(onNavigate = {})
     }
 }
